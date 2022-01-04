@@ -51,14 +51,14 @@ class BaseModuleExport(models.TransientModel):
 
     def _get_domain(self, model):
         domain = []
-        if 'company_id' in model._fields:
-            domain = [('company_id', '=', self.company_id.id)]
         if 'create' in self.date_filter:
             domain.append(('create_date', '>=', self.start_date))
         if 'write' in self.date_filter:
             domain.append(('write_date', '>=', self.start_date))
         if self.date_filter == 'create_write':
             domain = ['|'] + domain
+        if 'company_id' in model._fields:
+            domain.append(('company_id', '=', self.company_id.id))
         return domain
 
     def _export_ir_properties(self, models, res_ids_by_model):
@@ -143,6 +143,7 @@ class BaseModuleExport(models.TransientModel):
         odoo_elem = etree.Element('odoo')
         data_elem = etree.SubElement(odoo_elem, 'data')
         data_elem.set('noupdate', '1')
+        ir_defaults = self.env['ir.default'].get_model_defaults(model._name)
         fields_ = rows[0]
         for row in rows[1:]:
             record_elem = etree.SubElement(data_elem, 'record')
@@ -150,23 +151,36 @@ class BaseModuleExport(models.TransientModel):
             if 'id' in fields_:
                 record_elem.set('id', row[fields_.index('id')])
             for field_name in fields_:
-                if field_name in ['id', 'parent_left', 'parent_right']:
+                value = row[fields_.index(field_name)]
+                name = field_name.replace(':id', '')
+
+                if name in ['id', 'parent_left', 'parent_right']:
                     continue
                 elif model._name in ['account.account.tag', 'account.tax'] and \
-                        field_name in ['color_picker', 'xml_tag', 'company_id', 'color', 'active']:
+                        name in ['color_picker', 'xml_tag', 'company_id', 'color', 'active']:
                     continue
+                elif name == 'company_id' and self.company_id:
+                    continue
+                elif not value:
+                    if name in ir_defaults and not ir_defaults[ir_defaults]:
+                        continue
+                    elif name not in ir_defaults:
+                        continue
                 field_elem = etree.SubElement(record_elem, 'field')
-                name = field_name.replace(':id', '')
-                value = row[fields_.index(field_name)]
                 _logger.info("Fields: %s -> %s = %s" % (fields_.index(field_name), field_name, value))
                 field_elem.set('name', name)
                 field = model._fields[name]
-                if isinstance(value, bool) or field.type == 'boolean':
+                if (isinstance(value, bool) or field.type == 'boolean') \
+                        and field_name in ir_defaults and ir_defaults[ir_defaults]:
                     field_elem.set('eval', '%s' % value)
                     continue
                 if not (isinstance(value, bool) or field.type == 'boolean') and not value:
                     continue
+                if field.related:
+                    continue
                 if not field_name.endswith(':id'):
+                    if not value:
+                        continue
                     if field.type == 'selection':
                         # Contrary to CSV import, XML import requires key
                         # instead of value
@@ -176,6 +190,8 @@ class BaseModuleExport(models.TransientModel):
                     else:
                         field_elem.text = '%s' % value
                 else:
+                    if not value:
+                        continue
                     if field.type == 'many2one':
                         field_elem.set(
                             value and 'ref' or 'eval', value or 'False')
@@ -183,6 +199,12 @@ class BaseModuleExport(models.TransientModel):
                         value = "'"+"','".join((value or '').split(','))+"'"
                         field_elem.set(
                             'eval', '[(6, 0, [%s])]' % ",".join(list(map(
+                                lambda s: "ref({})".format(s),
+                                (value or '').split(',')))))
+                    elif field.type == 'one2many':
+                        value = "'"+"','".join((value or '').split(','))+"'"
+                        field_elem.set(
+                            'eval', '(6, 0, [%s])' % ",".join(list(map(
                                 lambda s: "ref({})".format(s),
                                 (value or '').split(',')))))
         rough_string = etree.tostring(
