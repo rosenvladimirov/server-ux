@@ -21,6 +21,7 @@
     ],
     'data': [
         'views/res_company_view.xml',
+        'views/product_template_views.xml',
     ],
     'demo': [
     ],
