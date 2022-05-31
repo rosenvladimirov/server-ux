@@ -21,8 +21,12 @@ class ResCompany(models.Model):
         if remote_host:
             if config.get('remote_port'):
                 remote_port = int(config.get('remote_port'))
+            if remote_port == 443:
+                protocol = 'jsonrpc+ssl'
+            else:
+                protocol = 'jsonrpc'
             try:
-                remote_odoo = odoorpc.ODOO(remote_host, protocol='jsonrpc', port=remote_port, version='11.0')
+                remote_odoo = odoorpc.ODOO(remote_host, protocol=protocol, port=remote_port, version='11.0')
             except odoorpc.error.RPCError as exc:
                 _logger.info("Error loging in database\n%s" % exc.info)
             if self.remote_user and self.remote_password and (self.remote_database and self.remote_database != 'none'):
@@ -39,8 +43,12 @@ class ResCompany(models.Model):
         if remote_host:
             if config.get('remote_port'):
                 remote_port = int(config.get('remote_port'))
+            if remote_port == 443:
+                protocol = 'jsonrpc+ssl'
+            else:
+                protocol = 'jsonrpc'
             try:
-                remote_odoo = odoorpc.ODOO(remote_host, protocol='jsonrpc', port=remote_port, version='11.0')
+                remote_odoo = odoorpc.ODOO(remote_host, protocol=protocol, port=remote_port, version='11.0')
             except odoorpc.error.RPCError as exc:
                 _logger.info("Error loging in database\n%s" % exc.info)
         _logger.info("REMOTE %s:%s:%s" % (self.remote_user, self.remote_password, remote_host))
