@@ -81,7 +81,7 @@ class ProductTemplate(models.Model):
                                 # _logger.info("attribute_attribute %s=>%s" % (attribute_attribute.name, attribute_lines))
                             category = remote.env['product.category'].browse(product.categ_id.ids)
                             categ_id = self.env['product.category'].search([('complete_name', '=', category.complete_name)])
-                            _logger.info("CATEGORY %s" % categ_id)
+                            # _logger.info("CATEGORY %s" % categ_id)
                             for val in attribute_line_ids:
                                 if not curr_values.get(val):
                                     curr_values[val] = []

@@ -1,0 +1,87 @@
+# coding: utf-8
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from odoo import models, fields, api, _
+
+import logging
+_logger = logging.getLogger(__name__)
+
+
+class RemoteMultiCompanyPurchaseImport(models.TransientModel):
+    _name = 'purchase.order.import.sale'
+    _description = 'Import From Sale Order Line'
+
+    import_sale_order_name = fields.Char('From SO', required=True)
+    purchase_id = fields.Many2one('purchase.order', 'Purchase order')
+
+    @api.one
+    def get_sale_orders(self):
+        sale_orders = False
+        if not (self.env.user.company_id.remote_user
+                and self.env.user.company_id.remote_password
+                and self.env.user.company_id.remote_database):
+            raise UserWarning("Remote access is not configured")
+        remote = self.env.user.company_id.remote_access()
+        if remote:
+            res_remote = remote.env['sale.order'].search(args=[("name", "=", self.import_sale_order_name)])
+            if res_remote:
+                sale_orders = remote.env['sale.order'].browse(res_remote)
+            else:
+                raise UserWarning("Sale order %s not found" % self.import_sale_order_name)
+        return sale_orders, remote
+
+    @api.one
+    def get_product_id(self, remote, product_id):
+        return remote.env['product.product'].browse(product_id.id)
+
+    @api.multi
+    def import_sale_order(self):
+        """ Add package, multiplied by quantity in piking line """
+        # purchase_order_id = self._context['active_id']
+        purchase_id = False
+        if self.purchase_id:
+            purchase_id = self.purchase_id
+        if not purchase_id and self._context.get('active_model') == 'purchase.order':
+            purchase_id = self.env['purchase.order'].browse(self._context['active_ids'])
+            if len(purchase_id.ids) > 1:
+                purchase_id = purchase_id[0]
+
+        sale_order_ids, remote = self.get_sale_orders()
+        if sale_order_ids:
+            purchase_id.origin = ", ".join([x.name for x in sale_order_ids])
+            for sale_order_id in sale_order_ids:
+                for line in sale_order_id.order_line:
+                    remote_product_id = self.get_product_id(remote, line.product_id)
+                    if remote_product_id.default_code:
+                        remote_database = "%s:%s:%s,%s" % (
+                            remote._host, remote._db, sale_order_id._name, sale_order_id.id)
+                        product_id = self.env['product.product']. \
+                            search([('default_code', '=', remote_product_id.default_code)], limit=1)
+                        if product_id:
+                            lines = purchase_id.order_line.filtered(lambda r: r.remote_database == remote_database)
+                            if lines:
+                                lines.update({
+                                    'product_id': product_id.id,
+                                    'name': product_id.name,
+                                    # 'order_id': self.purchase_id,
+                                    'discount': line.discount,
+                                    'date_planned': fields.Date.today(),
+                                    'product_uom': product_id.uom_po_id.id,
+                                    'product_qty': line.product_uom_qty,  #
+                                    'price_unit': line.price_unit * (1 - line.discount / 100),
+                                    'remote_database': remote_database,
+                                })
+                            else:
+                                # qty = uom_id._compute_quantity(line.product_uom_qty, uom_id)
+                                purchase_id.order_line += self.env['purchase.order.line'].new({
+                                    'product_id': product_id.id,
+                                    'name': product_id.name,
+                                    # 'order_id': self.purchase_id,
+                                    'discount': line.discount,
+                                    'date_planned': fields.Date.today(),
+                                    'product_uom': product_id.uom_po_id.id,
+                                    'product_qty': line.product_uom_qty,  #
+                                    'price_unit': line.price_unit * (1 - line.discount / 100),
+                                    'remote_database': remote_database,
+                                })
+        return {'type': 'ir.actions.act_window_close'}

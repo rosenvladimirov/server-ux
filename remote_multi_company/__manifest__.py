@@ -18,10 +18,14 @@
         'base',
         'product',
         'product_variant_configurator',
+        'purchase',
+        'sale',
     ],
     'data': [
         'views/res_company_view.xml',
         'views/product_template_views.xml',
+        'wizard/purchase_import_wizard.xml',
+        'wizard/sale_import_wizard.xml',
     ],
     'demo': [
     ],
