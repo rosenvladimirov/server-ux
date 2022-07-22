@@ -6,32 +6,36 @@
 Remote Multi Company
 ====================
 
-Use partners and product from remote system
+Use partners and product from remote system, or export or import sale orders or purchase orders.
 
 Installation
 ============
 
 To install this module, you need to:
 
-#. Do this ...
+#. Goto application found it and install, edit the odoo config file and enter data for remote server.
 
 Configuration
 =============
 
 To configure this module, you need to:
 
-#. Go to ...
+#. Open the odoo config file and add the follow lines:
 
-.. figure:: path/to/local/image.png
-   :alt: alternative description
-   :width: 600 px
+* remote_host = server name or ip address
+* remote_port = 443 or 80
+Go to in company form setting and enter the user and password for remote server access and choice database.
 
 Usage
 =====
 
 To use this module, you need to:
 
-#. Go to ...
+#. Go to Sale Order create new order and save, after from action menu choice: Import from Remote Purchase Order.
+Enter the PO number from remote database and push on Import button.
+
+#. Go to Purchase Order create a new and save, after from action menu choice: Import from Remote Sale Order.
+Enter the SO number from remote database and push on Import button.
 
 .. image:: https://odoo-community.org/website/image/ir.attachment/5784_f2813bd/datas
    :alt: Try me on Runbot
@@ -43,13 +47,13 @@ To use this module, you need to:
 Known issues / Roadmap
 ======================
 
-* ...
+* Add support for invoices and pickings to export and import lot/sn in detail operation.
 
 Bug Tracker
 ===========
 
 Bugs are tracked on `GitHub Issues
-<https://github.com/OCA/{project_repo}/issues>`_. In case of trouble, please
+<https://github.com/rosenvladimirov/{project_repo}/issues>`_. In case of trouble, please
 check there if your issue has already been reported. If you spotted it first,
 help us smash it by providing detailed and welcomed feedback.
 
@@ -59,21 +63,21 @@ Credits
 Images
 ------
 
-* Odoo Community Association: `Icon <https://github.com/OCA/maintainer-tools/blob/master/template/module/static/description/icon.svg>`_.
+* Odoo Community Association: `Icon <https://github.com/rosenvladimirov/maintainer-tools/blob/master/template/module/static/description/icon.svg>`_.
 
 Contributors
 ------------
 
-* Firstname Lastname <email.address@example.org>
-* Second Person <second.person@example.org>
+* Rosen Vladimirov <vladimirov.rosen@gmail.com>
+* Toma Tomov <t.tomov@globalone.bg>
 
 Funders
 -------
 
 The development of this module has been financially supported by:
 
-* Company 1 name
-* Company 2 name
+* BioPrint Ltd.
+* GlobalOne Ltd.
 
 Maintainer
 ----------

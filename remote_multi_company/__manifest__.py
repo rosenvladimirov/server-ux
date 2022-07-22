@@ -20,10 +20,13 @@
         'product_variant_configurator',
         'purchase',
         'sale',
+        'sale_only_company',
+        'purchase_only_company',
     ],
     'data': [
         'views/res_company_view.xml',
         'views/product_template_views.xml',
+        'views/purchase_views.xml',
         'wizard/purchase_import_wizard.xml',
         'wizard/sale_import_wizard.xml',
     ],

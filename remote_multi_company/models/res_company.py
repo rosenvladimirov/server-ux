@@ -34,6 +34,8 @@ class ResCompany(models.Model):
                     remote_odoo.login(self.remote_database, self.remote_user, self.remote_password)
                 except odoorpc.error.RPCError as exc:
                     raise UserWarning('Not access\n%s' % exc.info)
+        if remote_odoo:
+            remote_odoo.config['auto_context'] = False
         return remote_odoo
 
     def _selection_database(self):
@@ -65,3 +67,4 @@ class ResCompany(models.Model):
     remote_user = fields.Char('Remote user')
     remote_password = fields.Char('Remote password')
     remote_database = fields.Selection(selection=lambda self: self._selection_database(), string='Use database')
+    product_sync = fields.Boolean('Synchronise product', default=True)

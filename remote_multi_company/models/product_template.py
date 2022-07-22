@@ -23,7 +23,7 @@ class ProductTemplate(models.Model):
     def search(self, args, offset=0, limit=None, order=None, count=False):
         res = super(ProductTemplate, self).search(args, offset=offset, limit=limit, order=order, count=count)
         # _logger.info("RES 1 %s" % res)
-        if not res and any([x[0] == 'name' for x in args]):
+        if self.env.user.company_id.product_sync and not res and any([x[0] == 'name' for x in args]):
             if self.env.user.company_id.remote_user \
                     and self.env.user.company_id.remote_password \
                     and self.env.user.company_id.remote_database:

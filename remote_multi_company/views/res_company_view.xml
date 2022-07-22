@@ -10,6 +10,7 @@
                     <field name="remote_user"/>
                     <field name="remote_password"/>
                     <field name="remote_database"/>
+                    <field name="product_sync"/>
                 </field>
             </field>
         </record>
