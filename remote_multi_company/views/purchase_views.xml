@@ -9,8 +9,13 @@
                 <button type="object" name="purchase_order_export_to_sale"
                         class="oe_stat_button"
                         icon="fa-paper-plane-o"
-                        string="Import in remote"/>
+                        string="Export to remote"
+                        attrs="{'invisible': ['|', ('state', '!=', 'purchase'), ('remote_database', '!=', False)]}"
+                />
             </xpath>
+            <field name="partner_ref" position="after">
+                <field name="remote_database" invisible="1"/>
+            </field>
         </field>
     </record>
 </odoo>

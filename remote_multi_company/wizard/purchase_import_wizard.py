@@ -1,7 +1,7 @@
 # coding: utf-8
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import models, fields, api, _
+from odoo import models, fields, api, _, SUPERUSER_ID
 
 import logging
 _logger = logging.getLogger(__name__)
@@ -46,42 +46,60 @@ class RemoteMultiCompanyPurchaseImport(models.TransientModel):
             if len(purchase_id.ids) > 1:
                 purchase_id = purchase_id[0]
 
-        sale_order_ids, remote = self.get_sale_orders()
+        sale_order_ids = False
+        if not (self.env.user.company_id.remote_user
+                and self.env.user.company_id.remote_password
+                and self.env.user.company_id.remote_database):
+            raise UserWarning("Remote access is not configured")
+        remote = self.env.user.company_id.remote_access()
+        if remote:
+            res_remote = remote.env['sale.order'].search(args=[("name", "=", self.import_sale_order_name)])
+            if res_remote:
+                sale_order_ids = remote.env['sale.order'].browse(res_remote)
+            else:
+                raise UserWarning("Sale order %s not found" % self.import_sale_order_name)
+
         if sale_order_ids:
             purchase_id.origin = ", ".join([x.name for x in sale_order_ids])
             for sale_order_id in sale_order_ids:
                 for line in sale_order_id.order_line:
-                    remote_product_id = self.get_product_id(remote, line.product_id)
+                    remote_product_id = line.product_id
+                    _logger.info("PRODUCT %s" % remote_product_id)
                     if remote_product_id.default_code:
                         remote_database = "%s:%s:%s,%s" % (
-                            remote._host, remote._db, sale_order_id._name, sale_order_id.id)
+                            remote._host, self.env.user.company_id.remote_database,
+                            sale_order_id._name, sale_order_id.id)
                         product_id = self.env['product.product']. \
                             search([('default_code', '=', remote_product_id.default_code)], limit=1)
                         if product_id:
-                            lines = purchase_id.order_line.filtered(lambda r: r.remote_database == remote_database)
-                            if lines:
-                                lines.update({
-                                    'product_id': product_id.id,
-                                    'name': product_id.name,
-                                    # 'order_id': self.purchase_id,
-                                    'discount': line.discount,
-                                    'date_planned': fields.Date.today(),
-                                    'product_uom': product_id.uom_po_id.id,
-                                    'product_qty': line.product_uom_qty,  #
-                                    'price_unit': line.price_unit * (1 - line.discount / 100),
-                                    'remote_database': remote_database,
-                                })
+                            product_lang = product_id.with_context(
+                                lang=purchase_id.partner_id.lang,
+                                partner_id=purchase_id.partner_id.id,
+                            )
+                            name = product_lang.display_name
+                            if product_lang.description_purchase:
+                                name += '\n' + product_lang.description_purchase
+
+                            # qty = uom_id._compute_quantity(line.product_uom_qty, uom_id)
+                            fpos = purchase_id.fiscal_position_id
+                            if self.env.uid == SUPERUSER_ID:
+                                company_id = self.env.user.company_id.id
+                                taxes_id = fpos.map_tax(product_id.supplier_taxes_id.
+                                                        filtered(lambda r: r.company_id.id == company_id))
                             else:
-                                # qty = uom_id._compute_quantity(line.product_uom_qty, uom_id)
-                                purchase_id.order_line += self.env['purchase.order.line'].new({
-                                    'product_id': product_id.id,
-                                    'name': product_id.name,
-                                    # 'order_id': self.purchase_id,
-                                    'discount': line.discount,
-                                    'date_planned': fields.Date.today(),
-                                    'product_uom': product_id.uom_po_id.id,
-                                    'product_qty': line.product_uom_qty,  #
-                                    'price_unit': line.price_unit * (1 - line.discount / 100),
-                                    'remote_database': remote_database,
-                                })
+                                taxes_id = fpos.map_tax(product_id.supplier_taxes_id)
+                            _logger.info("FISCAL POSITION %s:%s" % (fpos, taxes_id))
+                            new_line = self.env['purchase.order.line'].new({
+                                'product_id': product_id.id,
+                                'name': product_id.name,
+                                # 'order_id': self.purchase_id,
+                                'discount': line.discount,
+                                'date_planned': fields.Date.today(),
+                                'product_uom': product_id.uom_po_id.id,
+                                'product_qty': line.product_uom_qty,
+                                'taxes_id': [(6, False, taxes_id.ids)],
+                                'price_unit': line.price_unit * (1 - line.discount / 100),
+                                'remote_database': remote_database,
+                            })
+                            purchase_id.order_line += new_line
         return {'type': 'ir.actions.act_window_close'}

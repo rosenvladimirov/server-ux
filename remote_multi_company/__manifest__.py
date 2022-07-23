@@ -27,6 +27,7 @@
         'views/res_company_view.xml',
         'views/product_template_views.xml',
         'views/purchase_views.xml',
+        'views/sale_views.xml',
         'wizard/purchase_import_wizard.xml',
         'wizard/sale_import_wizard.xml',
     ],

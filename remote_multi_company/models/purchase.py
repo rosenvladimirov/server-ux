@@ -7,8 +7,8 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
-class PurchaseOrderLine(models.Model):
-    _inherit = 'purchase.order.line'
+class PurchaseOrder(models.Model):
+    _inherit = 'purchase.order'
 
     remote_database = fields.Char('Remote database',
                                   help='Data for remote database in format <server>:<database>:<model>,<ip>')
@@ -26,28 +26,50 @@ class PurchaseOrderLine(models.Model):
                 partner_id = remote.env['res.partner'].search(args=[
                     ('is_company', '=', True),
                     ('supplier', '=', True),
-                    ("name", "=", record.partner_id.name)
+                    ("vat", "=", record.company_id.partner_id.vat)
                 ])
-                if len(partner_id.ids) > 0:
+                # _logger.info("PARTNERS %s:%s:%s" % (partner_id, record.company_id.partner_id.vat, record.company_id.partner_id.name))
+                if len(partner_id) > 0:
                     partner_id = partner_id[0]
                 if partner_id:
+                    partner_id = remote.env['res.partner'].browse(partner_id)
                     addr = partner_id.address_get(['delivery', 'invoice'])
-                    _logger.info("ADDRESS %s" % addr)
+                    # _logger.info("ADDRESS %s" % addr)
+                if not partner_id:
+                    continue
+                fiscal_position_id = remote.env['account.fiscal.position'].\
+                    get_fiscal_position(partner_id.id, addr and addr['delivery'])
+                _logger.info("FISCAL POSITION %s" % fiscal_position_id)
                 Sale = remote.env['sale.order']
-                Sale.create({
+                sale_order_id = Sale.create({
                     'partner_id': partner_id.id,
                     'partner_contact_id': partner_id.child_ids and partner_id.child_ids[0].id,
                     'pricelist_id': partner_id.property_product_pricelist and partner_id.property_product_pricelist.id or False,
                     'payment_term_id': self.partner_id.property_payment_term_id and partner_id.property_payment_term_id.id or False,
                     'partner_invoice_id': addr and addr['invoice'],
                     'partner_shipping_id': addr and addr['delivery'],
+                    'fiscal_position_id': fiscal_position_id,
+                    'date_order': record.date_order,
                 })
-                sale_order_id = Sale.browse(1)
-                _logger.info("Sale Order %s" % sale_order_id)
+                sale_order_id = Sale.browse(sale_order_id)
+                # _logger.info("Sale Order %s" % sale_order_id)
+                record.partner_ref = sale_order_id.name
+                record.remote_database = "%s:%s:%s,%s" % (remote._host,
+                                                          self.env.user.company_id.remote_database,
+                                                          sale_order_id._name,
+                                                          sale_order_id.id)
+
                 ImportSale = remote.env['sale.order.import.purchase']
-                ImportSale.create({
+                wiz_import_purchase_id = ImportSale.create({
                     'sale_order_id': sale_order_id.id,
                     'import_purchase_order_name': record.name,
                 })
-                purchase_import_id = ImportSale.browse(1)
+                purchase_import_id = ImportSale.browse(wiz_import_purchase_id)
                 purchase_import_id.import_purchase_order()
+
+
+class PurchaseOrderLine(models.Model):
+    _inherit = 'purchase.order.line'
+
+    remote_database = fields.Char('Remote database',
+                                  help='Data for remote database in format <server>:<database>:<model>,<ip>')
