@@ -1,5 +1,6 @@
 # coding: utf-8
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from itertools import groupby
 
 from odoo import models, fields, api, _, SUPERUSER_ID
 
@@ -13,6 +14,7 @@ class RemoteMultiCompanyPurchaseImport(models.TransientModel):
 
     import_sale_order_name = fields.Char('From SO', required=True)
     purchase_id = fields.Many2one('purchase.order', 'Purchase order')
+    group_by_product = fields.Boolean('Group By product', default=True)
 
     @api.one
     def get_sale_orders(self):
@@ -88,11 +90,11 @@ class RemoteMultiCompanyPurchaseImport(models.TransientModel):
                                                         filtered(lambda r: r.company_id.id == company_id))
                             else:
                                 taxes_id = fpos.map_tax(product_id.supplier_taxes_id)
-                            _logger.info("FISCAL POSITION %s:%s" % (fpos, taxes_id))
+                            # _logger.info("FISCAL POSITION %s:%s" % (fpos, taxes_id))
                             new_line = self.env['purchase.order.line'].new({
                                 'product_id': product_id.id,
                                 'name': product_id.name,
-                                # 'order_id': self.purchase_id,
+                                'order_id': purchase_id.id,
                                 'discount': line.discount,
                                 'date_planned': fields.Date.today(),
                                 'product_uom': product_id.uom_po_id.id,
@@ -100,6 +102,17 @@ class RemoteMultiCompanyPurchaseImport(models.TransientModel):
                                 'taxes_id': [(6, False, taxes_id.ids)],
                                 'price_unit': line.price_unit * (1 - line.discount / 100),
                                 'remote_database': remote_database,
+                                'date_confirmed': sale_order_id.confirmation_date,
                             })
                             purchase_id.order_line += new_line
+                if self.group_by_product:
+                    order_line = self.env['purchase.order.line']
+                    for product_id, lines in groupby(purchase_id.order_line.sorted(lambda r: r.product_id.id),
+                                                     lambda r: r.product_id):
+                        group_line = list(lines)
+                        new_line = group_line[0].copy()
+                        new_line.product_qty = sum([x.product_qty for x in group_line])
+                        order_line |= new_line
+                    purchase_id.order_line = order_line
+
         return {'type': 'ir.actions.act_window_close'}

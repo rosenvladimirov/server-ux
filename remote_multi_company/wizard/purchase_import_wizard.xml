@@ -9,6 +9,7 @@
               <group>
                   <field name="import_sale_order_name"/>
                   <field name="purchase_id" invisible="1"/>
+                  <field name="group_by_product"/>
               </group>
               <footer>
                   <button name="import_sale_order" string="Import" type="object" class="oe_highlight"/>

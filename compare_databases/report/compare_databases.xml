@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <report
+        id="report_compare_accounts_xls"
+        model="report.compare.accounts"
+        string="Compare databases"
+        report_type="xlsx"
+        name="sp_acc.report_compare_accounts_xlsx"
+        file="report.compare.accounts"
+        attachment_use="False"
+    />
+</odoo>

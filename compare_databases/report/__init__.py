@@ -1,0 +1,2 @@
+from . import stock_picking_account_move_report
+from . import stock_picking_account_move_report_xlsx

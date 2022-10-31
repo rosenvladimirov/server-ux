@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_wiz_compare_databases" model="ir.ui.view">
+        <field name="name">wiz.compare.databases.form</field>
+        <field name="model">wiz.compare.databases</field>
+        <field name="arch" type="xml">
+            <form>
+            <sheet>
+                <p>
+                    This reference contains information about the materials used in the production.
+                </p>
+                <group>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                </group>
+                <footer>
+                    <button name="action_compare" string="Go" type="object" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-default"/>
+                </footer>
+            </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wiz_compare_databases" model="ir.actions.act_window">
+        <field name="name">Compare database</field>
+        <field name="res_model">wiz.compare.databases</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem action="action_wiz_compare_databases" id="action_menu_wiz_compare_databases"
+              parent="base.next_id_6"
+              name="Compare databases"
+              sequence="999"/>
+
+</odoo>

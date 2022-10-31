@@ -1,5 +1,6 @@
 # coding: utf-8
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from itertools import groupby
 
 from odoo import models, fields, api, _, SUPERUSER_ID
 
@@ -14,6 +15,7 @@ class RemoteMultiCompanyImportPurchase(models.TransientModel):
 
     import_purchase_order_name = fields.Char('From PO', required=False)
     sale_order_id = fields.Many2one('sale.order', 'Sale Order')
+    group_by_product = fields.Boolean('Group By product', default=True)
 
     @api.one
     def get_purchase_orders(self):
@@ -38,6 +40,8 @@ class RemoteMultiCompanyImportPurchase(models.TransientModel):
         """ Add package, multiplied by quantity in piking line """
         # sale_order_id = self._context['active_id']
         sale_order_id = False
+        purchase_names = []
+        partner_ref = []
         if self.sale_order_id:
             sale_order_id = self.sale_order_id
 
@@ -59,9 +63,12 @@ class RemoteMultiCompanyImportPurchase(models.TransientModel):
 
         if purchase_ids:
             for purchase_id in purchase_ids:
+                purchase_names.append(purchase_id.name)
+                if purchase_id.partner_ref:
+                    partner_ref.append(purchase_id.partner_ref)
                 for line in purchase_id.order_line:
                     remote_product_id = line.product_id
-                    _logger.info("PRODUCT IMPORT %s" % remote_product_id.default_code)
+                    # _logger.info("PRODUCT IMPORT %s" % remote_product_id.default_code)
                     if remote_product_id.default_code:
                         product_id = self.env['product.product']. \
                             search([('default_code', '=', remote_product_id.default_code)], limit=1)
@@ -80,7 +87,7 @@ class RemoteMultiCompanyImportPurchase(models.TransientModel):
                             new_line = self.env['sale.order.line'].new({
                                 'product_id': product_id.id,
                                 'name': name,
-                                # 'order_id': sale_order_id,
+                                'order_id': sale_order_id.id,
                                 'product_uom': product_id.uom_id.id,
                                 'product_uom_qty': line.product_qty,
                                 'price_unit': line.price_unit,
@@ -91,4 +98,17 @@ class RemoteMultiCompanyImportPurchase(models.TransientModel):
                                                                     purchase_id.id),
                             })
                             sale_order_id.order_line += new_line
+                if self.group_by_product:
+                    order_line = self.env['sale.order.line']
+                    for product_id, lines in groupby(sale_order_id.order_line.sorted(lambda r: r.product_id.id),
+                                                     lambda r: r.product_id):
+                        group_line = list(lines)
+                        new_line = group_line[0].copy()
+                        new_line.order_id = sale_order_id
+                        new_line.product_uom_qty = sum([x.product_uom_qty for x in group_line])
+                        order_line |= new_line
+                    sale_order_id.order_line = order_line
+            sale_order_id.origin = ','.join(purchase_names)
+            if partner_ref:
+                sale_order_id.client_order_ref = ','.join(partner_ref)
         return {'type': 'ir.actions.act_window_close'}
