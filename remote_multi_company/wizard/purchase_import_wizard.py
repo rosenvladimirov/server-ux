@@ -40,15 +40,21 @@ class RemoteMultiCompanyPurchaseImport(models.TransientModel):
     def import_sale_order(self):
         """ Add package, multiplied by quantity in piking line """
         # purchase_order_id = self._context['active_id']
-        purchase_id = False
+        purchase_id = exist_order = False
+        base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url').split("//")[1]
+
         if self.purchase_id:
             purchase_id = self.purchase_id
+            exist_order = True
+
         if not purchase_id and self._context.get('active_model') == 'purchase.order':
             purchase_id = self.env['purchase.order'].browse(self._context['active_ids'])
             if len(purchase_id.ids) > 1:
                 purchase_id = purchase_id[0]
+            if purchase_id:
+                exist_order = True
 
-        sale_order_ids = False
+        sale_order_ids = []
         if not (self.env.user.company_id.remote_user
                 and self.env.user.company_id.remote_password
                 and self.env.user.company_id.remote_database):
@@ -64,13 +70,39 @@ class RemoteMultiCompanyPurchaseImport(models.TransientModel):
         if sale_order_ids:
             purchase_id.origin = ", ".join([x.name for x in sale_order_ids])
             for sale_order_id in sale_order_ids:
+                vat = remote.env['res.partner'].browse(sale_order_id.partner_id.id).vat
+
+                if not exist_order and vat:
+                    partner_id = self.env['res.partner'].search([
+                        ("vat", "=", vat)
+                    ])
+                    # _logger.info("PARTNERS %s:%s:%s" % (partner_id, record.company_id.partner_id.vat, record.company_id.partner_id.name))
+                    if len(partner_id) > 0:
+                        partner_id = partner_id[0]
+                    if not partner_id:
+                        continue
+                    fiscal_position_id = self.env['account.fiscal.position'].get_fiscal_position(partner_id.id)
+                    # _logger.info("FISCAL POSITION %s" % fiscal_position_id)
+                    purchase_id = self.env['purchase.order'].create({
+                        'partner_id': partner_id.id,
+                        'partner_contact_id': partner_id.child_ids and partner_id.child_ids[0].id,
+                        'date_order': sale_order_id.confirmation_date,
+                        'fiscal_position_id': fiscal_position_id,
+                        'payment_term_id': partner_id.property_supplier_payment_term_id.id,
+                        'currency_id': partner_id.property_purchase_currency_id.id,
+                    })
+                    exist_order = True
+
+                if not purchase_id:
+                    continue
                 for line in sale_order_id.order_line:
                     remote_product_id = line.product_id
-                    _logger.info("PRODUCT %s" % remote_product_id)
+                    # _logger.info("PRODUCT %s" % remote_product_id)
                     if remote_product_id.default_code:
-                        remote_database = "%s:%s:%s,%s" % (
-                            remote._host, self.env.user.company_id.remote_database,
-                            sale_order_id._name, sale_order_id.id)
+                        remote_database = "%s:%s:%s,%s" % (remote._host,
+                                                           self.env.user.company_id.remote_database,
+                                                           sale_order_id._name,
+                                                           sale_order_id.id)
                         product_id = self.env['product.product']. \
                             search([('default_code', '=', remote_product_id.default_code)], limit=1)
                         if product_id:
@@ -91,7 +123,7 @@ class RemoteMultiCompanyPurchaseImport(models.TransientModel):
                             else:
                                 taxes_id = fpos.map_tax(product_id.supplier_taxes_id)
                             # _logger.info("FISCAL POSITION %s:%s" % (fpos, taxes_id))
-                            new_line = self.env['purchase.order.line'].new({
+                            new_line = self.env['purchase.order.line'].create({
                                 'product_id': product_id.id,
                                 'name': product_id.name,
                                 'order_id': purchase_id.id,
@@ -104,7 +136,12 @@ class RemoteMultiCompanyPurchaseImport(models.TransientModel):
                                 'remote_database': remote_database,
                                 'date_confirmed': sale_order_id.confirmation_date,
                             })
-                            purchase_id.order_line += new_line
+                            # purchase_id.order_line += new_line
+                            remote_database = "%s:%s:%s,%s" % (base_url,
+                                                               self._cr.dbname,
+                                                               new_line._name,
+                                                               new_line.id)
+                            line.remote_database = remote_database
                 if self.group_by_product:
                     order_line = self.env['purchase.order.line']
                     for product_id, lines in groupby(purchase_id.order_line.sorted(lambda r: r.product_id.id),
@@ -114,5 +151,10 @@ class RemoteMultiCompanyPurchaseImport(models.TransientModel):
                         new_line.product_qty = sum([x.product_qty for x in group_line])
                         order_line |= new_line
                     purchase_id.order_line = order_line
-
+                if purchase_id.order_line.filtered(lambda r: r.remote_database):
+                    remote_database = "%s:%s:%s,%s" % (base_url,
+                                                       self._cr.dbname,
+                                                       purchase_id._name,
+                                                       purchase_id.id)
+                    sale_order_id.remote_database = remote_database
         return {'type': 'ir.actions.act_window_close'}

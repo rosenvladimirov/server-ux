@@ -1,17 +1,24 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import uuid
 from odoo import api, fields, models, _
 
 import logging
+
+
 _logger = logging.getLogger(__name__)
 
 
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
 
+    def _get_default_access_token(self):
+        return str(uuid.uuid4())
+
     remote_database = fields.Char('Remote database',
                                   help='Data for remote database in format <server>:<database>:<model>,<ip>')
+    access_token = fields.Char('Security Token', copy=False, default=_get_default_access_token)
 
     @api.multi
     def purchase_order_export_to_sale(self):
@@ -39,7 +46,7 @@ class PurchaseOrder(models.Model):
                     continue
                 fiscal_position_id = remote.env['account.fiscal.position'].\
                     get_fiscal_position(partner_id.id, addr and addr['delivery'])
-                _logger.info("FISCAL POSITION %s" % fiscal_position_id)
+                # _logger.info("FISCAL POSITION %s" % fiscal_position_id)
                 Sale = remote.env['sale.order']
                 sale_order_id = Sale.create({
                     'partner_id': partner_id.id,
@@ -50,6 +57,7 @@ class PurchaseOrder(models.Model):
                     'partner_shipping_id': addr and addr['delivery'],
                     'fiscal_position_id': fiscal_position_id,
                     'date_order': record.date_order,
+                    'client_order_ref': record.name,
                 })
                 sale_order_id = Sale.browse(sale_order_id)
                 # _logger.info("Sale Order %s" % sale_order_id)
