@@ -97,14 +97,17 @@ class RemoteMultiCompanyPurchaseImport(models.TransientModel):
                     continue
                 for line in sale_order_id.order_line:
                     remote_product_id = line.product_id
-                    # _logger.info("PRODUCT %s" % remote_product_id)
-                    if remote_product_id.default_code:
+                    _logger.info("PRODUCT %s" % remote_product_id.ids)
+                    if remote_product_id.default_code or self.env.user.company_id.remote_database == self.env.cr.dbname:
                         remote_database = "%s:%s:%s,%s" % (remote._host,
                                                            self.env.user.company_id.remote_database,
                                                            sale_order_id._name,
                                                            sale_order_id.id)
-                        product_id = self.env['product.product']. \
-                            search([('default_code', '=', remote_product_id.default_code)], limit=1)
+                        if self.env.user.company_id.remote_database == self.env.cr.dbname:
+                            product_id = self.env['product.product'].browse(remote_product_id.ids)
+                        else:
+                            product_id = self.env['product.product']. \
+                                search([('default_code', '=', remote_product_id.default_code)], limit=1)
                         if product_id:
                             product_lang = product_id.with_context(
                                 lang=purchase_id.partner_id.lang,
@@ -117,7 +120,8 @@ class RemoteMultiCompanyPurchaseImport(models.TransientModel):
                             # qty = uom_id._compute_quantity(line.product_uom_qty, uom_id)
                             fpos = purchase_id.fiscal_position_id
                             if self.env.uid == SUPERUSER_ID:
-                                company_id = self.env.user.company_id.id
+                                company_id = purchase_id.company_id.id
+                                _logger.info("FPOS %s:%s" % (company_id, fpos))
                                 taxes_id = fpos.map_tax(product_id.supplier_taxes_id.
                                                         filtered(lambda r: r.company_id.id == company_id))
                             else:

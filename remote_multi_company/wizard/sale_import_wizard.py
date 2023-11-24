@@ -107,9 +107,12 @@ class RemoteMultiCompanyImportPurchase(models.TransientModel):
             for line in purchase_id.order_line:
                 remote_product_id = line.product_id
                 # _logger.info("PRODUCT IMPORT %s" % remote_product_id.default_code)
-                if remote_product_id.default_code:
-                    product_id = self.env['product.product']. \
-                        search([('default_code', '=', remote_product_id.default_code)], limit=1)
+                if remote_product_id.default_code or self.env.user.company_id.remote_database == self.env.cr.dbname:
+                    if self.env.user.company_id.remote_database == self.env.cr.dbname:
+                        product_id = remote_product_id
+                    else:
+                        product_id = self.env['product.product']. \
+                            search([('default_code', '=', remote_product_id.default_code)], limit=1)
                     if product_id:
                         name = product_id.name_get()[0][1]
                         if product_id.description_sale:

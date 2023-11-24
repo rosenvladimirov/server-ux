@@ -21,7 +21,7 @@ class PurchaseOrder(models.Model):
     access_token = fields.Char('Security Token', copy=False, default=_get_default_access_token)
 
     @api.multi
-    def purchase_order_export_to_sale(self):
+    def purchase_order_export_to_sale(self, company_id=False):
         if not (self.env.user.company_id.remote_user
                 and self.env.user.company_id.remote_password
                 and self.env.user.company_id.remote_database):
@@ -30,6 +30,14 @@ class PurchaseOrder(models.Model):
         if remote:
             for record in self:
                 addr = False
+                if not company_id:
+                    company_id = remote.env.user.company_id.ids
+                    company_vat = record.company_id.remote_company
+                    if company_vat:
+                        company_id = remote.env['res.company'].search(args=[
+                            ('vat', '=', company_vat)
+                        ])
+
                 partner_id = remote.env['res.partner'].search(args=[
                     ('is_company', '=', True),
                     ('supplier', '=', True),
@@ -58,6 +66,7 @@ class PurchaseOrder(models.Model):
                     'fiscal_position_id': fiscal_position_id,
                     'date_order': record.date_order,
                     'client_order_ref': record.name,
+                    'company_id': company_id[0],
                 })
                 sale_order_id = Sale.browse(sale_order_id)
                 # _logger.info("Sale Order %s" % sale_order_id)
@@ -68,12 +77,12 @@ class PurchaseOrder(models.Model):
                                                           sale_order_id.id)
 
                 ImportSale = remote.env['sale.order.import.purchase']
-                wiz_import_purchase_id = ImportSale.create({
+                wiz_import_sale_id = ImportSale.create({
                     'sale_order_id': sale_order_id.id,
                     'import_purchase_order_name': record.name,
                 })
-                purchase_import_id = ImportSale.browse(wiz_import_purchase_id)
-                purchase_import_id.import_purchase_order()
+                sale_import_id = ImportSale.browse(wiz_import_sale_id)
+                sale_import_id.import_purchase_order()
 
 
 class PurchaseOrderLine(models.Model):
