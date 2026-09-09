@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form" model="ir.ui.view">
+        <field name="name">purchase.order.form</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']">
+                <button type="object" name="purchase_order_export_to_sale"
+                        class="oe_stat_button"
+                        icon="fa-paper-plane-o"
+                        string="Export to remote"
+                        invisible="state != 'purchase' or remote_database"
+                />
+            </xpath>
+            <field name="partner_ref" position="after">
+                <field name="remote_database" invisible="1"/>
+                <div colspan="2" col="2">
+                    <button name="%(remote_multi_company.act_open_document_order_remote_view)d" type="action" string="View remote" invisible="not remote_database" class="oe_link" context="{'default_remote_database': remote_database}"/>
+                </div>
+            </field>
+        </field>
+    </record>
+</odoo>

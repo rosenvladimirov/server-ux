@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+  <record id="purchase_order_import_form_view" model="ir.ui.view">
+      <field name="name">sale.order.import.purchase.view</field>
+      <field name="model">sale.order.import.purchase</field>
+      <field name="arch" type="xml">
+          <form string="Import from Purchase order">
+              <group>
+                  <field name="import_purchase_order_name"/>
+                  <field name="sale_order_id" invisible="1"/>
+                  <field name="group_by_product"/>
+              </group>
+              <footer>
+                  <button name="import_purchase_order" string="Import" type="object" class="oe_highlight"/>
+                  <button special="cancel" string="Cancel" class="oe_link"/>
+              </footer>
+          </form>
+      </field>
+  </record>
+
+  <record id="act_open_wizard_purchase_order_import_purchase" model="ir.actions.act_window">
+      <field name="name">Import from Remote Purchase Order</field>
+      <field name="res_model">sale.order.import.purchase</field>
+      <field name="view_mode">form</field>
+      <field name="view_id" ref="purchase_order_import_form_view"/>
+      <field name="context">{'default_sale_order_id': active_id}</field>
+      <field name="target">new</field>
+      <field name="binding_model_id" ref="sale.model_sale_order" />
+  </record>
+
+</odoo>

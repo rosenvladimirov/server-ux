@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="product_template_import_form_view" model="ir.ui.view">
+      <field name="name">product.template.import.view</field>
+      <field name="model">product.template.import</field>
+      <field name="arch" type="xml">
+          <form string="Import product template">
+              <p>
+                  For import from remote database choice to update only images or to try to found product.
+              </p>
+              <group>
+                  <field name="product_tmpl_ids" invisible="1"/>
+                  <field name="default_code"/>
+                  <field name="update_only"/>
+                  <field name="migrate_only"/>
+              </group>
+              <footer>
+                  <button name="import_product_template" string="Import" type="object" class="oe_highlight"/>
+                  <button special="cancel" string="Cancel" class="oe_link"/>
+              </footer>
+          </form>
+      </field>
+    </record>
+
+    <record id="act_open_wizard_product_template_import" model="ir.actions.act_window">
+        <field name="name">Import from Remote Product Template</field>
+        <field name="res_model">product.template.import</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="product_template_import_form_view"/>
+        <field name="context">{'default_product_tmpl_id': active_id}</field>
+        <field name="target">new</field>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_no_one')])]"/>
+        <field name="binding_model_id" ref="product.model_product_template" />
+    </record>
+
+    <record id="act_open_wizard_product_template_import_ext" model="ir.actions.act_window">
+        <field name="name">Import from Remote Product Template</field>
+        <field name="res_model">product.template.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_no_one')])]"/>
+        <field name="view_id" ref="product_template_import_form_view"/>
+    </record>
+
+    <menuitem id="product_product_menu" name="Product Template Remote Import"
+              action="act_open_wizard_product_template_import_ext"
+              parent="stock.menu_stock_inventory_control" sequence="2"/>
+</odoo>

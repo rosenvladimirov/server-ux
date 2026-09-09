@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_company_form" model="ir.ui.view">
+        <field name="name">res.company.form</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Technical data" name="technical">
+                    <group>
+                        <group>
+                            <field name="remote_user"/>
+                            <field name="remote_password" password="1"/>
+                        </group>
+                        <group>
+                            <field name="remote_database"/>
+                            <field name="remote_company"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

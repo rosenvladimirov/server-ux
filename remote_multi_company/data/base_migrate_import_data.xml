@@ -1,0 +1,655 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="migrate_res_partner_16_0" model="base.migrate.import">
+        <field name="name">Partner transfer</field>
+        <field name="source_model">res.partner</field>
+        <field name="search_domain">[('active', '=', True)]</field>
+        <field name="order_field">id</field>
+        <field name="version">16.0</field>
+        <field name="step">1</field>
+    </record>
+    <record id="migrate_res_partner_16_0_name" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">name</field>
+        <field name="sequence">0</field>
+        <field name="languages">bg_BG, el_GR</field>
+    </record>
+    <record id="migrate_res_partner_16_0_email" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">email</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="migrate_res_partner_16_0_address" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">address</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="migrate_res_partner_16_0_vat" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">vat</field>
+        <field name="compare_field">vat</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="migrate_res_partner_16_0_type" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">type</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="migrate_res_partner_16_0_parent_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">parent_id</field>
+        <field name="relation">1</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="migrate_res_partner_16_0_company_type" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">company_type</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="migrate_res_partner_16_0_lang" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">lang</field>
+        <field name="sequence">7</field>
+    </record>
+    <record id="migrate_res_partner_16_0_country_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">country_id</field>
+        <field name="relation">1</field>
+        <field name="sequence">8</field>
+    </record>
+    <record id="migrate_res_partner_16_0_street" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">street</field>
+        <field name="sequence">9</field>
+    </record>
+    <record id="migrate_res_partner_16_0_street2" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">street2</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="migrate_res_partner_16_0_city" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">city</field>
+        <field name="sequence">11</field>
+    </record>
+    <record id="migrate_res_partner_16_0_zip" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">zip</field>
+        <field name="sequence">12</field>
+    </record>
+    <record id="migrate_res_partner_16_0_phone" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">phone</field>
+        <field name="sequence">13</field>
+    </record>
+    <record id="migrate_res_partner_16_0_mobile" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">mobile</field>
+        <field name="sequence">14</field>
+    </record>
+    <record id="migrate_res_partner_16_0_image" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">image</field>
+        <field name="field_mapping">image_1920</field>
+        <field name="sequence">15</field>
+    </record>
+    <record id="migrate_res_partner_16_0_uid" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="field_name">uid</field>
+        <field name="field_mapping">l10n_bg_uic</field>
+        <field name="sequence">16</field>
+    </record>
+    <record id="migrate_res_partner_16_0_0_domains" model="base.migrate.import.domains">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="search_domain">[('parent_id', '=', False)]</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="migrate_res_partner_16_0_1_domains" model="base.migrate.import.domains">
+        <field name="base_field_id" ref="remote_multi_company.migrate_res_partner_16_0"/>
+        <field name="search_domain">[('parent_id', '!=', False)]</field>
+        <field name="sequence">2</field>
+    </record>
+
+    <record id="migrate_product_category_16_0" model="base.migrate.import">
+        <field name="name">Product category transfer</field>
+        <field name="source_model">product.category</field>
+        <field name="search_domain">[('active', '=', True)]</field>
+        <field name="order_field">parent_left</field>
+        <field name="version">16.0</field>
+        <field name="step">2</field>
+    </record>
+    <record id="migrate_product_category_16_0_name" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_category_16_0"/>
+        <field name="field_name">name</field>
+        <field name="sequence">1</field>
+        <field name="languages">bg_BG, el_GR</field>
+    </record>
+    <record id="migrate_product_category_16_0_parent_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_category_16_0"/>
+        <field name="field_name">parent_id</field>
+        <field name="sequence">2</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_category_16_0_complete_name" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_category_16_0"/>
+        <field name="field_name">complete_name</field>
+        <field name="sequence">3</field>
+        <field name="compare_field">complete_name</field>
+    </record>
+    <record id="migrate_product_category_16_0_0_domains" model="base.migrate.import.domains">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_category_16_0"/>
+        <field name="search_domain">[('parent_id', '!=', False)]</field>
+        <field name="sequence">4</field>
+    </record>
+
+    <record id="migrate_product_attribute_16_0" model="base.migrate.import">
+        <field name="name">Product attribute transfer</field>
+        <field name="source_model">product.attribute</field>
+        <field name="search_domain">[('name', '!=', False)]</field>
+        <field name="order_field">parent_left</field>
+        <field name="version">16.0</field>
+    </record>
+    <record id="migrate_product_attribute_16_0_name" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_attribute_16_0"/>
+        <field name="field_name">name</field>
+        <field name="sequence">1</field>
+        <field name="compare_field">complete_name</field>
+        <field name="languages">bg_BG, el_GR</field>
+    </record>
+    <record id="migrate_product_attribute_16_0_sequence" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_attribute_16_0"/>
+        <field name="field_name">sequence</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="migrate_product_attribute_16_0_0_domains" model="base.migrate.import.domains">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_attribute_16_0"/>
+        <field name="search_domain">[('name', '!=', False)]</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="migrate_product_attribute_value_16_0" model="base.migrate.import">
+        <field name="name">Product attribute value transfer</field>
+        <field name="source_model">product.attribute.value</field>
+        <field name="search_domain">[('name', '!=', False)]</field>
+        <field name="order_field">id</field>
+        <field name="version">16.0</field>
+        <field name="step">4</field>
+    </record>
+    <record id="migrate_product_attribute_value_16_0_name" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_attribute_value_16_0"/>
+        <field name="field_name">name</field>
+        <field name="sequence">1</field>
+        <field name="languages">bg_BG, el_GR</field>
+    </record>
+    <record id="migrate_product_attribute_value_16_0_sequence" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_attribute_value_16_0"/>
+        <field name="field_name">sequence</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="migrate_product_attribute_value_16_0_attribute_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_attribute_value_16_0"/>
+        <field name="field_name">attribute_id</field>
+        <field name="sequence">3</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_attribute_value_16_0_domains" model="base.migrate.import.domains">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_attribute_value_16_0"/>
+        <field name="search_domain">[('name', '!=', False)]</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="migrate_product_uom_categ_16_0" model="base.migrate.import">
+        <field name="name">Product uom category transfer</field>
+        <field name="source_model">product.uom.categ</field>
+        <field name="target_model">uom.category</field>
+        <field name="search_domain">[('name', '!=', False)]</field>
+        <field name="order_field">id</field>
+        <field name="version">16.0</field>
+        <field name="step">5</field>
+    </record>
+    <record id="migrate_product_uom_categ_16_0_name" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_uom_categ_16_0"/>
+        <field name="field_name">name</field>
+        <field name="sequence">1</field>
+        <field name="languages">bg_BG, el_GR</field>
+    </record>
+    <record id="migrate_product_uom_categ_16_0_domains" model="base.migrate.import.domains">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_uom_categ_16_0"/>
+        <field name="search_domain">[('name', '!=', False)]</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="migrate_product_template_16_0" model="base.migrate.import">
+        <field name="name">Product template transfer</field>
+        <field name="source_model">product.template</field>
+        <field name="order_field">id</field>
+        <field name="version">16.0</field>
+        <field name="step">6</field>
+    </record>
+    <record id="migrate_product_template_16_0_name" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">name</field>
+        <field name="sequence">1</field>
+        <field name="languages">bg_BG, el_GR</field>
+    </record>
+    <record id="migrate_product_template_16_0_sequence" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">sequence</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="migrate_product_template_16_0_description" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">description</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="migrate_product_template_16_0_description_purchase" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">description_purchase</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="migrate_product_template_16_0_description_sale" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">description_sale</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="migrate_product_template_16_0_type" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">type</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="migrate_product_template_16_0_currency_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">currency_id</field>
+        <field name="sequence">7</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_template_16_0_list_price" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">list_price</field>
+        <field name="sequence">8</field>
+    </record>
+    <record id="migrate_product_template_16_0_standard_price" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">standard_price</field>
+        <field name="sequence">9</field>
+    </record>
+    <record id="migrate_product_template_16_0_volume" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">volume</field>
+        <field name="sequence">9</field>
+    </record>
+    <record id="migrate_product_template_16_0_weight" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">weight</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="migrate_product_template_16_0_sale_ok" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">sale_ok</field>
+        <field name="sequence">11</field>
+    </record>
+    <record id="migrate_product_template_16_0_purchase_ok" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">purchase_ok</field>
+        <field name="sequence">12</field>
+    </record>
+    <record id="migrate_product_template_16_0_uom_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">uom_id</field>
+        <field name="sequence">13</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_template_16_0_uom_po_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">uom_po_id</field>
+        <field name="sequence">14</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_template_16_0_default_code" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">default_code</field>
+        <field name="sequence">15</field>
+        <field name="compare_field">default_code</field>
+    </record>
+    <record id="migrate_product_template_16_0_categ_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">categ_id</field>
+        <field name="sequence">16</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_template_16_0_image" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="field_name">image</field>
+        <field name="sequence">17</field>
+        <field name="field_mapping">image_1920</field>
+    </record>
+    <record id="migrate_product_template_16_0_domains" model="base.migrate.import.domains">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_16_0"/>
+        <field name="search_domain">[('active', '!=', False)]</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="migrate_product_attribute_line_16_0" model="base.migrate.import">
+        <field name="name">Product attribute line transfer</field>
+        <field name="source_model">product.attribute.line</field>
+        <field name="target_model">product.template.attribute.line</field>
+        <field name="order_field">id</field>
+        <field name="version">16.0</field>
+        <field name="step">7</field>
+    </record>
+    <record id="migrate_product_attribute_line_16_0_product_tmpl_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_attribute_line_16_0"/>
+        <field name="field_name">product_tmpl_id</field>
+        <field name="sequence">1</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_attribute_line_16_0_attribute_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_attribute_line_16_0"/>
+        <field name="field_name">attribute_id</field>
+        <field name="sequence">2</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_attribute_line_16_0_value_ids" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_attribute_line_16_0"/>
+        <field name="field_name">value_ids</field>
+        <field name="sequence">3</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_attribute_line_16_0_domains" model="base.migrate.import.domains">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_attribute_line_16_0"/>
+        <field name="search_domain">[('product_tmpl_id.active', '!=', False)]</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="migrate_product_product_16_0" model="base.migrate.import">
+        <field name="name">Product product transfer</field>
+        <field name="source_model">product.product</field>
+        <field name="order_field">id</field>
+        <field name="version">16.0</field>
+        <field name="step">8</field>
+    </record>
+    <record id="migrate_product_product_16_0_name" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_product_16_0"/>
+        <field name="field_name">name</field>
+        <field name="languages">bg_BG, el_GR</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="migrate_product_product_16_0_product_tmpl_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_product_16_0"/>
+        <field name="field_name">product_tmpl_id</field>
+        <field name="relation">1</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="migrate_product_product_16_0_active" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_product_16_0"/>
+        <field name="field_name">active</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="migrate_product_product_16_0_standard_price" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_product_16_0"/>
+        <field name="field_name">standard_price</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="migrate_product_product_16_0_volume" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_product_16_0"/>
+        <field name="field_name">volume</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="migrate_product_product_16_0_weight" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_product_16_0"/>
+        <field name="field_name">weight</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="migrate_product_product_16_0_default_code" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_product_16_0"/>
+        <field name="field_name">default_code</field>
+        <field name="sequence">7</field>
+    </record>
+    <record id="migrate_product_product_16_0_barcode" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_product_16_0"/>
+        <field name="field_name">barcode</field>
+        <field name="sequence">8</field>
+    </record>
+    <record id="migrate_product_product_16_0_image" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_product_16_0"/>
+        <field name="field_name">image</field>
+        <field name="sequence">9</field>
+        <field name="field_mapping">image_1920</field>
+    </record>
+    <record id="migrate_product_product_16_0_attribute_value_ids" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_product_16_0"/>
+        <field name="field_name">product_template_attribute_value_ids</field>
+        <field name="sequence">9</field>
+        <field name="relation">1</field>
+        <field name="field_mapping">product_template_attribute_value_ids</field>
+    </record>
+    <record id="migrate_product_product_16_0_0_domains" model="base.migrate.import.domains">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_attribute_line_16_0"/>
+        <field name="search_domain">[('active', '=', True), ('attribute_value_ids', '!=', False)]</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="migrate_product_template_attribute_value_16_0" model="base.migrate.import">
+        <field name="name">Product product attribute value transfer</field>
+        <field name="source_model">product.attribute.value</field>
+        <field name="target_model">product.template.attribute.value</field>
+        <field name="order_field">id</field>
+        <field name="version">16.0</field>
+        <field name="step">9</field>
+    </record>
+    <record id="migrate_product_template_attribute_value_16_0_name" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_attribute_value_16_0"/>
+        <field name="field_name">name</field>
+        <field name="sequence">1</field>
+        <field name="languages">bg_BG, el_GR</field>
+    </record>
+    <record id="migrate_product_template_attribute_value_16_0_price_extra" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_attribute_value_16_0"/>
+        <field name="field_name">price_extra</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="migrate_product_template_attribute_value_16_0_attribute_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_attribute_value_16_0"/>
+        <field name="field_name">attribute_id</field>
+        <field name="sequence">3</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_template_attribute_value_16_0_product_ids" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_attribute_value_16_0"/>
+        <field name="field_name">product_ids</field>
+        <field name="sequence">3</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_template_attribute_value_16_0_0_domains" model="base.migrate.import.domains">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_template_attribute_value_16_0"/>
+        <field name="search_domain">[('id', '!=', False)]</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="migrate_product_set_16_0" model="base.migrate.import">
+        <field name="name">Product set transfer</field>
+        <field name="source_model">product.set</field>
+        <field name="order_field">id</field>
+        <field name="version">16.0</field>
+        <field name="step">10</field>
+    </record>
+    <record id="migrate_product_set_16_0_name" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_16_0"/>
+        <field name="field_name">name</field>
+        <field name="sequence">1</field>
+        <field name="languages">bg_BG, el_GR</field>
+    </record>
+    <record id="migrate_product_set_16_0_code" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_16_0"/>
+        <field name="field_name">code</field>
+        <field name="sequence">2</field>
+        <field name="field_mapping">ref</field>
+    </record>
+    <record id="migrate_product_set_16_0_partner_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_16_0"/>
+        <field name="field_name">partner_id</field>
+        <field name="sequence">3</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_set_16_0_image" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_16_0"/>
+        <field name="field_name">image</field>
+        <field name="sequence">4</field>
+        <field name="field_mapping">image_1920</field>
+    </record>
+    <record id="migrate_product_set_16_0_0_domains" model="base.migrate.import.domains">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_16_0"/>
+        <field name="search_domain">[('id', '!=', False)]</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="migrate_product_set_line_16_0" model="base.migrate.import">
+        <field name="name">Product set line transfer</field>
+        <field name="source_model">product.pricelist.item</field>
+        <field name="order_field">id</field>
+        <field name="version">16.0</field>
+        <field name="step">11</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_pricelist_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">pricelist_id</field>
+        <field name="sequence">1</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_company_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">company_id</field>
+        <field name="sequence">2</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_currency_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">currency_id</field>
+        <field name="sequence">3</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_date_start" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">date_start</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_date_end" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">date_end</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_min_quantity" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">min_quantity</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_applied_on" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">applied_on</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_categ_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">categ_id</field>
+        <field name="sequence">7</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_product_tmpl_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">product_tmpl_id</field>
+        <field name="sequence">8</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_product_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">product_id</field>
+        <field name="sequence">9</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_base" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">base</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_compute_price" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">compute_price</field>
+        <field name="sequence">11</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_fixed_price" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">fixed_price</field>
+        <field name="sequence">12</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_percent_price" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">percent_price</field>
+        <field name="sequence">13</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_price_discount" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">price_discount</field>
+        <field name="sequence">14</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_price_round" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">price_round</field>
+        <field name="sequence">15</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_price_surcharge" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">price_surcharge</field>
+        <field name="sequence">15</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_price_min_margin" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">price_min_margin</field>
+        <field name="sequence">16</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_price_max_margin" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">price_max_margin</field>
+        <field name="sequence">17</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_product_set_id" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="field_name">product_set_id</field>
+        <field name="sequence">18</field>
+        <field name="relation">1</field>
+    </record>
+    <record id="migrate_product_set_line_16_0_0_domains" model="base.migrate.import.domains">
+        <field name="base_field_id" ref="remote_multi_company.migrate_product_set_line_16_0"/>
+        <field name="search_domain">[('active', '!=', False)]</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="migrate_stock_picking_16_0" model="base.migrate.import">
+        <field name="name">Stock picking transfer</field>
+        <field name="source_model">stock.picking</field>
+        <field name="target_model">stock.picking.remote</field>
+        <field name="order_field">id</field>
+        <field name="version">16.0</field>
+        <field name="step">19</field>
+    </record>
+    <record id="migrate_stock_picking_16_0_name" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_stock_picking_16_0"/>
+        <field name="field_name">name</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="migrate_stock_picking_16_0_origin" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_stock_picking_16_0"/>
+        <field name="field_name">origin</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="migrate_stock_picking_16_0_date" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_stock_picking_16_0"/>
+        <field name="field_name">date</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="migrate_stock_picking_16_0_date_done" model="base.migrate.import.fields">
+        <field name="base_field_id" ref="remote_multi_company.migrate_stock_picking_16_0"/>
+        <field name="field_name">date_done</field>
+        <field name="sequence">4</field>
+    </record>
+
+</odoo>

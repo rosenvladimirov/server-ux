@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form" model="ir.ui.view">
+        <field name="name">sale.order.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']">
+                <button type="action" name="%(remote_multi_company.act_wizard_sale_order_export_purchase)d"
+                        class="oe_stat_button"
+                        icon="fa-paper-plane-o"
+                        string="Export to remote"
+                        context="{'default_sale_order_id': id}"
+                        invisible="state not in ['sale', 'draft'] or remote_database or rmc_purchase_order_id"
+                />
+            </xpath>
+            <field name="client_order_ref" position="after">
+                <field name="remote_database" invisible="1"/>
+                <field name="rmc_purchase_order_id" readonly="1"
+                       invisible="not rmc_purchase_order_id"/>
+                <div colspan="2" col="2">
+                    <button name="%(remote_multi_company.act_open_document_order_remote_view)d" type="action" string="View remote" invisible="not remote_database" class="oe_link" context="{'default_remote_database': remote_database}"/>
+                </div>
+            </field>
+        </field>
+    </record>
+</odoo>
