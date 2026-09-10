@@ -7,7 +7,7 @@
         * Use partners and product from remote system.
         * Use pickings from remote system. 
         * Migrate database with any version.""",
-    'version': '19.0.3.0.0',
+    'version': '19.0.3.1.0',
     'license': 'AGPL-3',
     'author': 'Rosen Vladimirov, BioPrint Ltd.,Odoo Community Association (OCA)',
     'website': 'https://github.com/OCA/server-ux',

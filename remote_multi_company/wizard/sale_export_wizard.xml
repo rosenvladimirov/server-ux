@@ -7,10 +7,22 @@
       <field name="arch" type="xml">
           <form string="Import from Purchase order">
               <group>
-                  <field name="partner_id" invisible="remote"/>
-                  <field name="partner" invisible="not remote"/>
+                  <!-- 🚨 Досега условието беше `invisible="remote"`, а `remote`
+                       значи ОБРАТНОТО на името си (True = същата база). Тоест
+                       точно в една база изборът на партньор се СКРИВАШЕ, а се
+                       искаше ДДС номер — реквизит, с който се търси в ЧУЖДА
+                       база. Партньорът се показва и в двата режима: локално
+                       той сочи фирмата-получател, отдалечено дава ДДС-то, по
+                       което записът се намира насреща. -->
+                  <field name="rmc_allowed_partner_ids" invisible="1"/>
+                  <field name="partner_id"
+                         domain="[('id', 'in', rmc_allowed_partner_ids)]"/>
+                  <div class="text-muted" invisible="not rmc_local_mode">
+                      The purchase order will be created in the company behind this partner.
+                  </div>
                   <field name="sale_order_id" invisible="1"/>
                   <field name="remote" invisible="1"/>
+                  <field name="rmc_local_mode" invisible="1"/>
               </group>
               <footer>
                   <button name="export_sale_order" string="Export" type="object" class="oe_highlight"/>

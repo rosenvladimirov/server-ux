@@ -14,18 +14,54 @@ class RemoteMultiCompanyExportPurchase(models.TransientModel):
     _name = 'sale.order.export.purchase'
     _description = 'Export from Sale Order Line'
 
-    partner_id = fields.Many2one('res.partner', 'Partner')
+    partner_id = fields.Many2one(
+        'res.partner', 'Partner',
+        help="Local mode: the company that will receive the purchase order — "
+             "pick the partner behind it. Remote mode: the partner is matched "
+             "in the remote database by its VAT number.")
+    # ⚰️ `partner` не се чете от НИТО един ред код: отдалеченият път подава
+    # `partner_id.vat` на `get_partner_id`, не тази стойност. Полето остава
+    # само защото е заварено; извадено е от формата, за да не изглежда, че
+    # въведеното в него участва в нещо.
     partner = fields.Char('Partner Vat')
     remote = fields.Boolean('Remote mode', compute='_compute_remote')
+    rmc_local_mode = fields.Boolean(
+        'Same database', compute='_compute_remote',
+        help="The purchase order is created in this same database, in another company.")
+    rmc_allowed_partner_ids = fields.Many2many(
+        'res.partner', compute='_compute_rmc_allowed_partner_ids',
+        help="Partners that can receive the purchase order in local mode: only "
+             "those standing behind a company of this database.")
     sale_order_id = fields.Many2one('sale.order', 'Sale order')
 
-    def _compute_remote(self):
-        # 🚨 Името лъже и е заварено: `remote = True` значи, че отдалечената
-        # база е ТЕКУЩАТА, тоест че режимът е ЛОКАЛЕН. Не го преименувам —
-        # полето стои в изгледа и в чужди наследявания — но източникът вече е
-        # един: `_rmc_e_lokalen()`, за да не се разминават двете проверки.
+    @api.depends('rmc_local_mode', 'sale_order_id')
+    def _compute_rmc_allowed_partner_ids(self):
+        """Кои партньори изобщо могат да получат поръчката (само локален режим).
+
+        Целевата фирма се намира ПО партньора, тъй че партньор без фирма зад
+        себе си води право към `UserError`. По-честно е да не се предлага:
+        списъкът са партньорите на фирмите от базата, без тази, която продава.
+        В отдалечен режим ограничение няма — насреща базата е чужда.
+        """
+        Partner = self.env['res.partner']
+        vsichki = self.env['res.company'].sudo().search([]).partner_id
         for record in self:
-            record.remote = self.env.user.company_id._rmc_e_lokalen()
+            if not record.rmc_local_mode:
+                record.rmc_allowed_partner_ids = Partner.search([])
+                continue
+            prodavach = record.sale_order_id.company_id.partner_id
+            record.rmc_allowed_partner_ids = vsichki - prodavach
+
+    def _compute_remote(self):
+        # 🚨 `remote` лъже по име и е заварено: `True` значи, че отдалечената
+        # база е ТЕКУЩАТА, тоест че режимът е ЛОКАЛЕН. Не го преименувам —
+        # стои в изгледа и в чужди наследявания — но до него вече върви
+        # `rmc_local_mode`, чието име казва истината, и двете тръгват от
+        # един източник: `_rmc_e_lokalen()`.
+        for record in self:
+            lokalen = self.env.user.company_id._rmc_e_lokalen()
+            record.remote = lokalen
+            record.rmc_local_mode = lokalen
 
     def get_partner_id(self, remote, partner):
         # 🚨 До 19.0 връщаше `remote.env['product.product'].browse(...)` —
