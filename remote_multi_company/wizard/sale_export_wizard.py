@@ -36,18 +36,26 @@ class RemoteMultiCompanyExportPurchase(models.TransientModel):
 
     @api.depends('rmc_local_mode', 'sale_order_id')
     def _compute_rmc_allowed_partner_ids(self):
-        """Кои партньори изобщо могат да получат поръчката (само локален режим).
+        """Кои партньори изобщо могат да се изберат — различно за двата режима.
 
-        Целевата фирма се намира ПО партньора, тъй че партньор без фирма зад
-        себе си води право към `UserError`. По-честно е да не се предлага:
-        списъкът са партньорите на фирмите от базата, без тази, която продава.
-        В отдалечен режим ограничение няма — насреща базата е чужда.
+        ОТДАЛЕЧЕН: избраният партньор СТАВА доставчик на поръчката за покупка
+        насреща (`get_partner_id` го търси там по ДДС номера му). Затова се
+        предлагат само ВЕНДОРИ — иначе списъкът е целият адресник и нищо в него
+        не подсказва кой ред има смисъл.
+
+        ЛОКАЛЕН: партньорът сочи фирмата-ПОЛУЧАТЕЛ, а доставчик става
+        продаващата фирма. Целевата фирма се намира ПО него, тъй че партньор без
+        фирма зад себе си води право към `UserError`.
+        ⚖️ Тук НЕ се филтрира по вендор съзнателно: `supplier_rank` расте чак при
+        първата поръчка за покупка, а мерено на erp3 (10.09.2026) само 6 от 11
+        фирмени партньора имат ранг > 0. Филтър би скрил останалите пет и би
+        затворил кръга — не могат да станат вендори, защото не се предлагат.
         """
         Partner = self.env['res.partner']
         vsichki = self.env['res.company'].sudo().search([]).partner_id
         for record in self:
             if not record.rmc_local_mode:
-                record.rmc_allowed_partner_ids = Partner.search([])
+                record.rmc_allowed_partner_ids = Partner.search([('supplier_rank', '>', 0)])
                 continue
             prodavach = record.sale_order_id.company_id.partner_id
             record.rmc_allowed_partner_ids = vsichki - prodavach
