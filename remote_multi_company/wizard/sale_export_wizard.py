@@ -30,8 +30,10 @@ class RemoteMultiCompanyExportPurchase(models.TransientModel):
         help="The purchase order is created in this same database, in another company.")
     rmc_allowed_partner_ids = fields.Many2many(
         'res.partner', compute='_compute_rmc_allowed_partner_ids',
-        help="Partners that can receive the purchase order in local mode: only "
-             "those standing behind a company of this database.")
+        help="Partners the wizard may offer. Local mode: the partners standing "
+             "behind a company of this database, except the selling one. "
+             "Remote mode: vendor companies, the same two criteria the module "
+             "already uses when it looks a partner up in the remote database.")
     sale_order_id = fields.Many2one('sale.order', 'Sale order')
 
     @api.depends('rmc_local_mode', 'sale_order_id')
@@ -39,9 +41,18 @@ class RemoteMultiCompanyExportPurchase(models.TransientModel):
         """Кои партньори изобщо могат да се изберат — различно за двата режима.
 
         ОТДАЛЕЧЕН: избраният партньор СТАВА доставчик на поръчката за покупка
-        насреща (`get_partner_id` го търси там по ДДС номера му). Затова се
-        предлагат само ВЕНДОРИ — иначе списъкът е целият адресник и нищо в него
-        не подсказва кой ред има смисъл.
+        насреща (`get_partner_id` го търси там по ДДС номера му). Предлагат се
+        ФИРМИ-ВЕНДОРИ — същите два критерия, с които модулът вече търси и в
+        отдалечената база (`models/sale.py`: `is_company` + `supplier`), само
+        че с името на полето от тази серия.
+        🔑 `supplier` (булево) е от 11.0 и в 19.0 го НЯМА; тук доставчикът се
+        познава по `supplier_rank > 0` (`account/models/partner.py`). Двете
+        полета описват едно и също, но не са взаимозаменяеми — затова remote
+        изразът остава непокътнат (ADR-0002).
+        ⚠️ Ядрото НЕ слага такъв домейн на `purchase.order.partner_id`; то
+        предлага вендорите като търсачен филтър (`search_default_supplier`).
+        Тук домейнът е ТВЪРД съзнателно: изборът тръгва към чужда база и
+        партньор без ДДС-съответствие насреща води до отказ, не до поръчка.
 
         ЛОКАЛЕН: партньорът сочи фирмата-ПОЛУЧАТЕЛ, а доставчик става
         продаващата фирма. Целевата фирма се намира ПО него, тъй че партньор без
@@ -55,7 +66,8 @@ class RemoteMultiCompanyExportPurchase(models.TransientModel):
         vsichki = self.env['res.company'].sudo().search([]).partner_id
         for record in self:
             if not record.rmc_local_mode:
-                record.rmc_allowed_partner_ids = Partner.search([('supplier_rank', '>', 0)])
+                record.rmc_allowed_partner_ids = Partner.search(
+                    [('supplier_rank', '>', 0), ('is_company', '=', True)])
                 continue
             prodavach = record.sale_order_id.company_id.partner_id
             record.rmc_allowed_partner_ids = vsichki - prodavach
